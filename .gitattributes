@@ -1,0 +1,52 @@
+# ============================================================
+# Standard: Git erkennt Textdateien automatisch und
+# speichert sie im Repo mit LF
+# ============================================================
+* text=auto
+
+# ============================================================
+# Pixi
+# ============================================================
+# Immer LF (Windows/Linux-Mix), Konflikte nicht zeilenweise mergen.
+# Bei Konflikt: eine Version übernehmen, danach "pixi install"
+pixi.lock text eol=lf merge=binary
+
+# ============================================================
+# Quellcode & Konfiguration (einheitlich LF)
+# ============================================================
+*.py     text eol=lf
+*.toml   text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.json   text eol=lf
+*.cfg    text eol=lf
+*.ini    text eol=lf
+*.md     text eol=lf
+*.txt    text eol=lf
+*.ipynb  text eol=lf
+
+# ============================================================
+# Skripte
+# ============================================================
+# Linux-Skripte scheitern mit CRLF
+*.sh     text eol=lf
+# Windows-Skripte brauchen CRLF
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+*.ps1    text eol=crlf
+
+# ============================================================
+# Binärdateien (nie konvertieren, nie zeilenweise mergen/diffen)
+# ============================================================
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.pdf    binary
+*.exe    binary
+*.dll    binary
+*.zip    binary
+*.xlsx   binary
+*.docx   binary
+*.pptx   binary

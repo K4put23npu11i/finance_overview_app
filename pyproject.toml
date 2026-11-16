@@ -1,0 +1,165 @@
+[project]
+name = "Finance Overview App"
+version = "0.0.1"
+description = "description"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+authors = [{ name = "K4put23npu11i", email = "K4put23npu11i@gmail.com" }]
+
+[project.urls]
+repository = "https://github.com/K4put23npu11i/finance_overview_app"
+
+
+# ============================================================
+# Pixi
+# ============================================================
+[tool.pixi.workspace]
+requires-pixi = ">=0.81"
+channels = [
+    "https://repo.anaconda.cloud/repo/main",
+]
+platforms = ["win-64", "linux-64"]
+
+[tool.pixi.dependencies]
+python = ">=3.13,<3.14"
+streamlit = "*"
+
+[tool.pixi.pypi-options] 
+index-url = "file:///dev/null" #ensure that pypi is not accessed
+
+[tool.pixi.tasks]
+run = "streamlit run src/app.py"
+
+# --- Development ---
+[tool.pixi.feature.dev.dependencies]
+pytest = ">=9.0"
+pytest-cov = ">=7.0"
+pytest-rerunfailures = "*"
+ruff = "*"
+mypy = "*"
+
+[tool.pixi.feature.dev.activation.env]
+APP_ENV = "dev"
+
+[tool.pixi.feature.dev.tasks]
+test = "pytest"
+lint = "ruff check ."
+format = "ruff format ."
+format-check = "ruff format --check ."
+typecheck = "mypy src"
+check = { depends-on = ["format-check", "lint", "typecheck", "test"] }
+
+# --- Production ---
+[tool.pixi.feature.prod.activation.env]
+APP_ENV = "prod"
+
+[tool.pixi.environments]
+default = { features = ["dev"], solve-group = "main" }
+prod    = { features = ["prod"], solve-group = "main" }
+
+
+# ============================================================
+# pytest & coverage
+# ============================================================
+[tool.pytest.ini_options]
+addopts = [
+    "--import-mode=importlib",
+    "--cov",  # zum Debuggen: pixi run pytest --no-cov
+    "--cov-report=term-missing",
+    "--cov-report=html",
+]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src"]
+
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
+exclude_lines = [
+    "pragma: no cover",
+    # typing.TYPE_CHECKING und TYPE_CHECKING, beliebiger Whitespace
+    "if\\s+(typing\\.)?TYPE_CHECKING:",
+    'if __name__ == "__main__":'
+]
+
+
+# ============================================================
+# Ruff
+# ============================================================
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-include = ["*.ipynb"]
+extend-exclude = ["docs/source"]   # Ruff-Defaults bleiben erhalten
+
+[tool.ruff.lint.isort]
+known-first-party = []
+
+[tool.ruff.lint]
+select = [
+    "F",       # pyflakes
+    "E",       # pycodestyle errors
+    "W",       # pycodestyle warnings
+    "C90",     # mccabe complexity measure
+    "I",       # isort
+    "N",       # pep8 naming convention
+    "UP",      # pyupgrade to check for changes in python
+    "B",       # flake8-bugbear to check for common bugs
+    "A",       # flake8-builtins
+    "C4",      # flake8-comprehensions
+    "RET",     # flake8-return checks for consistency in return statements
+    "SLF",     # flake8-self checks for accessing private/protected members
+    "SIM",     # flake8-simplify checks for simplifications
+    "ARG",     # flake8-unused-arguments checks for unused arguments
+    "PL",      # pylint
+    "NPY",     # numpy
+    "ANN",     # flake8-annotations checks for proper usage of type annotations
+    "PGH",     # pygrep-hooks checks for usage specific exceptions
+    "D",       # pydocstyle checks for docstring conventions
+    "ISC",     # implicit string concatenation
+    "RUF",     # the ruff developer's own rules
+]
+
+unfixable = [
+    "F401", # unused imports nicht automatisch entfernen
+]
+
+ignore = [
+    "D100",    # Missing docstring in public module
+    "D101",    # Missing docstring in public class
+    "D102",    # Missing docstring in public method
+    "D103",    # Missing docstring in public function
+    "D104",    # Missing docstring in public package
+    "D105",    # Missing docstring in magic method
+    "ANN002",  # Missing type annotation for *args
+    "ANN003",  # Missing type annotation for **kwargs
+    "ISC001",  # kann mit ruff format kollidieren
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = [
+    "F401",  # Re-Exports
+]
+"tests/*" = [
+    "ANN",      # keine Annotations in Tests nötig
+    "PLR2004",  # Magic values in asserts sind ok
+]
+
+
+# ============================================================
+# mypy
+# ============================================================
+[tool.mypy]
+python_version = "3.13"
+files = ["src"]
+mypy_path = "src"
+strict = true
+disallow_any_unimported = true
+warn_unreachable = true
+# ignore_errors = true  # Notfall-Schalter
