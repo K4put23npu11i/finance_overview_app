@@ -28,7 +28,7 @@
 ## Voraussetzungen
 
 - **Pixi** ≥ 0.81 ([Installationsanleitung](https://pixi.sh/latest/#installation))
-- Unterstützte Plattformen: `win-64`, `linux-64`
+- Unterstützte Plattformen: `win-64`
 
 Pixi-Version prüfen:
 

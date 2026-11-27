@@ -93,7 +93,7 @@ exclude_lines = [
 line-length = 120
 target-version = "py313"
 extend-include = ["*.ipynb"]
-extend-exclude = ["docs/source"]   # Ruff-Defaults bleiben erhalten
+extend-exclude = ["docs/source"]
 
 [tool.ruff.lint.isort]
 known-first-party = []
