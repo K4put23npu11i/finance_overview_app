@@ -1,165 +1,75 @@
-# Tool-Name
+# Finance Overview App
 
-> Kurze Beschreibung in 1–2 Sätzen: Was macht das Tool, für wen ist es gedacht?
+Eine lokale Streamlit-App, um private Kontostände manuell zu erfassen, den letzten
+Stand je Konto einzusehen und frühere Erfassungen nachzuverfolgen. Die Anwendung
+importiert keine Bankdaten und erstellt keine Buchungen.
 
-<!-- Optional: Badges (Pipeline-Status, Coverage) -->
+## Voraussetzungen und Installation
 
-## Inhalt
+- Pixi ≥ 0.81
+- Python 3.13 (wird durch Pixi bereitgestellt)
 
-- [Überblick](#überblick)
-- [Voraussetzungen](#voraussetzungen)
-- [Installation](#installation)
-- [Environments](#environments)
-- [Nutzung](#nutzung)
-- [Entwicklung](#entwicklung)
-- [Projektstruktur](#projektstruktur)
-- [Konfiguration](#konfiguration)
-- [Troubleshooting](#troubleshooting)
-- [Kontakt](#kontakt)
-
----
-
-## Überblick
-
-- **Zweck:** …
-- **Hauptfunktionen:** …
-- **Technologie:** Python 3.13, Streamlit, verwaltet mit [Pixi](https://pixi.sh)
-
-## Voraussetzungen
-
-- **Pixi** ≥ 0.81 ([Installationsanleitung](https://pixi.sh/latest/#installation))
-- Unterstützte Plattformen: `win-64`
-
-Pixi-Version prüfen:
-
-```bash
-pixi --version
-```
-
-## Installation
-
-```bash
+```powershell
 git clone https://github.com/K4put23npu11i/finance_overview_app.git
 cd finance_overview_app
-pixi install            # installiert das default-(dev-)Environment
-```
-
-Pixi installiert alle Abhängigkeiten exakt so, wie sie in der `pixi.lock` festgelegt sind.
-Eine separate Python-Installation oder ein venv ist **nicht** nötig.
-
-## Environments
-
-| Environment | Zweck | Enthält | `APP_ENV` |
-|---|---|---|---|
-| `default` | Entwicklung | Runtime + pytest, ruff, mypy | `dev` |
-| `prod` | Produktivbetrieb | nur Runtime-Abhängigkeiten | `prod` |
-
-Beide Environments nutzen dieselbe Solve-Group. Die gemeinsamen Pakete haben also
-**identische Versionen**: Getestet wird, was auch produktiv läuft.
-
-## Nutzung
-
-### Entwicklung (lokal)
-
-```bash
+pixi install
 pixi run run
 ```
 
-### Produktiv
+Anschließend ist die App unter <http://localhost:8501> erreichbar. Das
+Produktiv-Environment lässt sich mit `pixi install -e prod` und
+`pixi run -e prod run` verwenden.
 
-```bash
-pixi install -e prod
-pixi run -e prod run
+## Funktionen
+
+- Übersicht der aktuellen Kontostände, Gesamtsumme und Erfassungsfrische
+- Manuelle Erfassung von Kontoständen in Euro; gespeichert werden ganze Cent
+- Verlauf pro Konto, einschließlich inzwischen deaktivierter Konten
+- Teilsummen nach Kontoinhaber und Konto
+
+Personen, Kontotypen und Konten werden in `src/config/config.py` gepflegt.
+Konto-IDs sind dauerhaft den historischen Einträgen zugeordnet und sollten nach
+dem ersten Start nicht geändert werden. Deaktivierte Konten mit einem Saldo von
+0 € werden in der Übersicht und Erfassung ausgeblendet.
+
+## Datenhaltung
+
+Die SQLite-Datenbank wird standardmäßig unter `src/data/finanzen.db` angelegt.
+Ein abweichender Speicherort kann über `FINANZ_DB_PATH` festgelegt werden, zum
+Beispiel:
+
+```powershell
+$env:FINANZ_DB_PATH = "C:\Users\me\Documents\finanzen.db"
+pixi run run
 ```
 
-Die App ist anschließend unter http://localhost:8501 erreichbar.
+Die Datenbank enthält Kontostand-Aufnahmen und wird nicht automatisch mit
+Konfigurationsänderungen gelöscht. Vor Änderungen an Konto-IDs sollte sie
+gesichert werden.
 
-### Shell im Environment öffnen
+## Entwicklung und Qualitätssicherung
 
-```bash
-pixi shell              # dev
-pixi shell -e prod      # prod
+```powershell
+pixi run test
+pixi run lint
+pixi run format-check
+pixi run typecheck
+pixi run check
 ```
 
-## Entwicklung
-
-### Verfügbare Tasks
-
-| Task | Befehl | Beschreibung |
-|---|---|---|
-| `run` | `pixi run run` | Startet die Streamlit-App |
-| `test` | `pixi run test` | Tests mit Coverage |
-| `lint` | `pixi run lint` | Ruff-Linting |
-| `format` | `pixi run format` | Code formatieren |
-| `format-check` | `pixi run format-check` | Formatierung prüfen (ohne Änderung) |
-| `typecheck` | `pixi run typecheck` | Statische Typprüfung mit mypy |
-| `check` | `pixi run check` | Alle Prüfungen ohne Änderungen (CI) |
-| `quality` | `pixi run quality` | Formatieren + alle Prüfungen (lokal) |
-
-Alle Tasks anzeigen: `pixi task list`
-
-### Vor jedem Commit
-
-```bash
-pixi run quality
-```
-
-### Tests
-
-```bash
-pixi run test                         # alle Tests mit Coverage
-pixi run pytest tests/test_xyz.py     # einzelne Datei
-pixi run pytest --no-cov              # ohne Coverage (z. B. zum Debuggen in VS Code)
-```
-
-Den HTML-Coverage-Report findest du unter `htmlcov/index.html`.
-
-### Abhängigkeiten verwalten
-
-```bash
-pixi add <paket>                      # Runtime-Abhängigkeit (dev + prod)
-pixi add --feature dev <paket>        # nur Entwicklung
-pixi update                           # Lockfile aktualisieren
-```
-
-> ⚠️ Abhängigkeiten **nicht** unter `[project].dependencies` eintragen, sonst
-> behandelt Pixi sie als PyPI-Pakete. Die `pixi.lock` wird immer mit committet.
-
-### VS Code
-
-Als Interpreter `.pixi/envs/default/bin/python` (Linux) bzw.
-`.pixi\envs\default\python.exe` (Windows) auswählen.
+`pixi run format` formatiert den Code. Einzelne Tests lassen sich zum Beispiel
+mit `pixi run pytest tests/test_services.py` ausführen. Die verfügbaren Tasks
+und Abhängigkeiten sind in `pyproject.toml` definiert.
 
 ## Projektstruktur
 
 ```text
-tool-name/
-├── src/
-│   └── tool_name/
-│       ├── __init__.py
-│       └── app.py          # Streamlit-Einstiegspunkt
-├── tests/
-│   └── test_*.py
-├── docs/
-├── pyproject.toml          # Projekt-, Pixi- und Tool-Konfiguration
-├── pixi.lock               # Lockfile (committen!)
-└── README.md
+src/
+├── app.py                  # Streamlit-Einstiegspunkt und Navigation
+├── app/pages/              # App-Seiten
+├── config/config.py        # Personen- und Kontokonfiguration
+└── services/               # Kontenlogik, Betragsformatierung, SQLite
+tests/                      # automatisierte Tests
+pyproject.toml              # Pixi-Umgebungen und Tool-Konfiguration
+pixi.lock                   # aufgelöste Abhängigkeiten
 ```
-
-## Konfiguration
-
-| Variable | Werte | Beschreibung |
-|---|---|---|
-| `APP_ENV` | `dev` / `prod` | Wird von Pixi je nach Environment gesetzt |
-
-Weitere Konfigurationsoptionen: …
-
-## Troubleshooting
-
-- **Channel nicht erreichbar:** VPN/Netzwerkzugang prüfen.
-- **Lockfile veraltet:** `pixi install` aktualisiert sie. In der CI `pixi install --locked` verwenden.
-- **Environment kaputt:** `.pixi/`-Ordner löschen, danach `pixi install`.
-
-## Kontakt
-
-- **Maintainer:** K4put23npu11i (K4put23npu11i@gmail.com)

@@ -1,7 +1,7 @@
 [project]
-name = "Finance Overview App"
+name = "finance-overview-app"
 version = "0.0.1"
-description = "description"
+description = "Streamlit-App zur manuellen Erfassung und Auswertung privater Kontostände"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 authors = [{ name = "K4put23npu11i", email = "K4put23npu11i@gmail.com" }]
@@ -68,7 +68,7 @@ addopts = [
     "--cov-report=term-missing",
     "--cov-report=html",
 ]
-pythonpath = ["src"]
+pythonpath = [".", "src"]
 testpaths = ["tests"]
 
 [tool.coverage.run]
@@ -163,3 +163,7 @@ strict = true
 disallow_any_unimported = true
 warn_unreachable = true
 # ignore_errors = true  # Notfall-Schalter
+
+[[tool.mypy.overrides]]
+module = ["pandas", "pandas.*"]
+ignore_missing_imports = true
