@@ -18,7 +18,7 @@ class BalanceEntry(TypedDict):
     datum: str
 
 
-DB_PATH = Path(os.environ.get("FINANZ_DB_PATH", str(Path(__file__).resolve().parents[1] / "data" / "finanzen.db")))
+DB_PATH = Path(os.environ.get("FINANZ_DB_PATH", str(Path(__file__).resolve().parents[2] / "data" / "finanzen.db")))
 
 
 @contextmanager

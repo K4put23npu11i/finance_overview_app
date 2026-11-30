@@ -1,5 +1,9 @@
+import os
+import subprocess
+import sys
 from datetime import datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -48,8 +52,9 @@ def test_status_boundaries() -> None:
 
 
 def test_storage_round_trip_and_unknown_accounts(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
-    monkeypatch.setattr(storage, "DB_PATH", tmp_path / "balances.db")
+    monkeypatch.setattr(storage, "DB_PATH", tmp_path / "new-data" / "balances.db")
     storage.init_db()
+    assert storage.DB_PATH.is_file()
     account_id = sorted_accounts()[0]["id"]
 
     storage.save_balance(account_id, 12345)
@@ -65,3 +70,19 @@ def test_storage_round_trip_and_unknown_accounts(monkeypatch: pytest.MonkeyPatch
         storage.save_balance("does-not-exist", 100)
     with pytest.raises(ValueError, match="ganzen Cent"):
         storage.save_balance(account_id, True)
+
+
+def test_default_database_path_is_at_project_root(tmp_path: Path) -> None:
+    project_root = Path(storage.__file__).resolve().parents[2]
+    env = os.environ.copy()
+    env.pop("FINANZ_DB_PATH", None)
+    env["PYTHONPATH"] = str(project_root / "src")
+    result = subprocess.run(
+        [sys.executable, "-c", "from services.storage import DB_PATH; print(DB_PATH)"],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert Path(result.stdout.strip()) == project_root / "data" / "finanzen.db"

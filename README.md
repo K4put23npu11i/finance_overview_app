@@ -34,7 +34,8 @@ dem ersten Start nicht geändert werden. Deaktivierte Konten mit einem Saldo von
 
 ## Datenhaltung
 
-Die SQLite-Datenbank wird standardmäßig unter `src/data/finanzen.db` angelegt.
+Die SQLite-Datenbank wird standardmäßig unter `data/finanzen.db` im
+Projektverzeichnis angelegt. Der Ordner `data` wird bei Bedarf erstellt.
 Ein abweichender Speicherort kann über `FINANZ_DB_PATH` festgelegt werden, zum
 Beispiel:
 
@@ -64,6 +65,7 @@ und Abhängigkeiten sind in `pyproject.toml` definiert.
 ## Projektstruktur
 
 ```text
+data/                       # lokale SQLite-Datenbank (nicht versioniert)
 src/
 ├── app.py                  # Streamlit-Einstiegspunkt und Navigation
 ├── app/pages/              # App-Seiten
